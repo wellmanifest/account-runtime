@@ -1,7 +1,7 @@
 [project]
 name = "wellmanifest-account-runtime"
 version = "0.1.0.dev0"
-description = "Wellmanifest account-runtime v1 and service-access v1 conformance validators"
+description = "Wellmanifest account-runtime v1, service-access v1 and resource-access v1 conformance validators"
 requires-python = ">=3.11"
 dependencies = []
 

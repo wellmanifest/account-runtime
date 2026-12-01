@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free conformance checks for account-runtime and service-access v1."""
+"""Dependency-free conformance checks for account-runtime, service-access and resource-access v1."""
 
 from __future__ import annotations
 
@@ -13,10 +13,12 @@ from typing import Any
 try:
     from standard import account_fixtures as _fx
     from standard import account_primitives as _pr
+    from standard import resource_access_conformance as _ra
     from standard import service_access_conformance as _sa
 except ImportError:
     import account_fixtures as _fx  # type: ignore[no-redef]
     import account_primitives as _pr  # type: ignore[no-redef]
+    import resource_access_conformance as _ra  # type: ignore[no-redef]
     import service_access_conformance as _sa  # type: ignore[no-redef]
 
 ContractError, canonical, digest = _pr.ContractError, _pr.canonical, _pr.digest
@@ -29,6 +31,8 @@ graph_example, runtime_example = _fx.graph_example, _fx.runtime_example
 request_example, receipt_example = _fx.request_example, _fx.receipt_example
 ServiceAccessContracts = _sa.ServiceAccessContracts
 validate_service_access = _sa.validate_service_access
+ResourceAccessContracts = _ra.ResourceAccessContracts
+validate_resource_access = _ra.validate_resource_access
 validate_observation_freshness = _pr.validate_observation_freshness
 
 ROOT = Path(__file__).resolve().parent
@@ -383,6 +387,11 @@ def validate_document(value: Any) -> None:
         service.integrity()
         validate_service_access(service, value)
         return
+    if schema == _ra.RESOURCE_ACCESS_SCHEMA_ID:
+        resource = ResourceAccessContracts()
+        resource.integrity()
+        validate_resource_access(resource, value)
+        return
     c = Contracts()
     c.integrity()
     validators: dict[str, Callable[[Contracts, Any], None]] = {
@@ -429,6 +438,7 @@ def run_all() -> dict[str, Any]:
         "adversarialRejected": rejected,
         "observationFreshness": _pr.verify_observation_freshness_suite(),
         "serviceAccess": _sa.run_service_access_conformance(),
+        "resourceAccess": _ra.run_resource_access_conformance(),
     }
 
 

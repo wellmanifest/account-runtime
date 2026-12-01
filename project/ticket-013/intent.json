@@ -1,0 +1,106 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-013",
+  "summary": "Extend account-runtime with resource-access catalog for services software devices data and credential refs",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-013/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/**",
+    "pyproject.toml",
+    "standard/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "a153cc1b634d509174c284c673d9f36a9c9dc27f",
+    "architecture": {
+      "components": [
+        {
+          "name": "resource-access-standard",
+          "paths": [
+            "standard/resource-access.schema.json",
+            "standard/resource-access.example.json",
+            "standard/resource_access_conformance.py",
+            "standard/test_resource_access.py",
+            "standard/conformance.py"
+          ]
+        },
+        {
+          "name": "resource-access-docs",
+          "paths": [
+            "docs/RESOURCE_ACCESS.md",
+            "docs/ARCHITECTURE.md",
+            "docs/SERVICE_ACCESS.md",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "dataChanges": [],
+      "decision": "Owner decision 2026-12-01: extend wellmanifest/account-runtime (instead of a new registry pack) with a new closed document family wellmanifest.resource-access-catalog/v1 covering services, software, devices, data sources, operations, connectors and credential/grant references, with provenance (declared/discovered/generated), expiry, a shared effect vocabulary, exact-plan grant plus readback for mutating effects, and a mandatory service-access reference for credentialed services. Existing account-runtime/v1 and service-access-catalog/v1 schemas stay byte-identical.",
+      "interfaceChanges": [
+        "New schema https://wellmanifest.dev/schemas/resource-access/v1 (wellmanifest.resource-access-catalog/v1); conformance --all report gains resourceAccess; --file accepts the new family"
+      ],
+      "responsibilityChanges": false,
+      "rollback": "Revert the ticket branch merge via protected PR delivery; no existing family changes.",
+      "status": "accepted",
+      "ui": {
+        "evidence": [],
+        "impact": "none",
+        "states": []
+      }
+    },
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "nonGoals": [
+      "Do not modify account-runtime/v1 or service-access-catalog/v1 schemas, grammar or examples",
+      "No runtime dependency additions",
+      "No adopter (urtlog, TellMesh, OQLLM) source changes in this ticket"
+    ],
+    "outcome": "python3 standard/conformance.py --all accepts a neutral catalog covering all eight resource kinds and rejects 19 adversarial mutations with stable RESACCESS-* codes; docs/RESOURCE_ACCESS.md states ownership, invariants and adopter crosswalk.",
+    "runtimeDependencies": [],
+    "targetBranch": "main",
+    "validation": [
+      {
+        "commands": [
+          "python3 standard/conformance.py --all",
+          "pytest -q"
+        ],
+        "criterion": "AC-01",
+        "evidence": "project/ticket-013/README.md"
+      },
+      {
+        "commands": [
+          "ruff check --no-cache standard tests"
+        ],
+        "criterion": "AC-02",
+        "evidence": "project/ticket-013/README.md"
+      },
+      {
+        "commands": [
+          "./project/governance-check.sh --base origin/main",
+          "wellman check"
+        ],
+        "criterion": "AC-03",
+        "evidence": "project/ticket-013/README.md"
+      }
+    ]
+  }
+}

@@ -36,6 +36,7 @@ The neighbouring standards retain their ownership:
 | Observe/plan/grant/verify stage graph | `wellmanifest/twin-lifecycle` | binds its revisioned readback to the operating Twin |
 | Account graph and scoped runtime | `wellmanifest/account-runtime` | owns this catalog family |
 | Connector, Vault and Twin services | adopter runtime | resolves references and executes; never HOME in Wellmanifest |
+| Registry of all reachable resources | `wellmanifest/account-runtime`, [`resource-access-catalog/v1`](RESOURCE_ACCESS.md) | a credentialed `service` entry references this family |
 
 ## Closed composition
 

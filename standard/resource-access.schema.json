@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.dev/schemas/resource-access/v1",
+  "title": "Wellmanifest resource access catalog v1",
+  "description": "Closed, provider-neutral registry of reachable resources (services, software, devices, data sources, operations, connectors) and of credential and grant references. Entries carry provenance, revision and expiry. The catalog is evidence-only, contains no credential values, and never grants execution authority; discovered entries are observations only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "catalogId",
+    "sourceRevision",
+    "observedAt",
+    "resources",
+    "gaps",
+    "boundary"
+  ],
+  "properties": {
+    "$schema": {"const": "https://wellmanifest.dev/schemas/resource-access/v1"},
+    "schema": {"const": "wellmanifest.resource-access-catalog/v1"},
+    "catalogId": {"$ref": "#/$defs/identifier"},
+    "sourceRevision": {"$ref": "#/$defs/sha256Ref"},
+    "observedAt": {"$ref": "#/$defs/dateTime"},
+    "resources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1024,
+      "items": {"$ref": "#/$defs/resource"}
+    },
+    "gaps": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/gap"}
+    },
+    "boundary": {"$ref": "#/$defs/catalogBoundary"}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9._-]*$"
+    },
+    "sha256Ref": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "dateTime": {
+      "type": "string",
+      "maxLength": 40,
+      "format": "date-time"
+    },
+    "locator": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 320,
+      "pattern": "^[a-z][a-z0-9+.-]{0,31}:[A-Za-z0-9._~:/@%+-]{1,287}$"
+    },
+    "schemaRef": {
+      "type": "string",
+      "maxLength": 320,
+      "pattern": "^schema://[a-z0-9.-]+/[A-Za-z0-9._:/-]+/v[1-9][0-9]*$"
+    },
+    "operationRef": {
+      "type": "string",
+      "maxLength": 320,
+      "pattern": "^operation://[a-z0-9.-]+/[A-Za-z0-9._:/-]+/v[1-9][0-9]*$"
+    },
+    "registryRef": {
+      "type": "string",
+      "maxLength": 320,
+      "pattern": "^registry://[a-z0-9.-]+/[A-Za-z0-9._:/-]+/v[1-9][0-9]*$"
+    },
+    "repositoryRef": {
+      "type": "string",
+      "maxLength": 240,
+      "pattern": "^repository://[a-z0-9.-]+/[a-z][a-z0-9._/-]*$"
+    },
+    "kind": {
+      "enum": [
+        "service",
+        "software",
+        "device",
+        "data-source",
+        "operation",
+        "connector",
+        "credential-ref",
+        "grant-ref"
+      ]
+    },
+    "effect": {
+      "enum": ["observe", "read", "write", "provision", "actuate", "destroy"]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "sourceRef", "revision", "observedAt", "expiresAt"],
+      "properties": {
+        "mode": {"enum": ["declared", "discovered", "generated"]},
+        "sourceRef": {"$ref": "#/$defs/registryRef"},
+        "revision": {"$ref": "#/$defs/sha256Ref"},
+        "observedAt": {"$ref": "#/$defs/dateTime"},
+        "expiresAt": {
+          "anyOf": [
+            {"$ref": "#/$defs/dateTime"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grantMode", "readbackOperationRefs"],
+      "properties": {
+        "grantMode": {"enum": ["none", "exact-plan-single-use-grant"]},
+        "readbackOperationRefs": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/operationRef"}
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "class",
+        "address",
+        "ownerRef",
+        "provenance",
+        "effects",
+        "requires",
+        "control",
+        "detailRefs",
+        "invocable"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "class": {"$ref": "#/$defs/identifier"},
+        "address": {"$ref": "#/$defs/locator"},
+        "ownerRef": {"$ref": "#/$defs/repositoryRef"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "effects": {
+          "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/effect"}
+        },
+        "requires": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "control": {"$ref": "#/$defs/control"},
+        "detailRefs": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/schemaRef"}
+        },
+        "invocable": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"kind": {"enum": ["credential-ref", "grant-ref"]}},
+            "required": ["kind"]
+          },
+          "then": {
+            "properties": {
+              "effects": {"maxItems": 0},
+              "invocable": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"kind": {"const": "credential-ref"}},
+            "required": ["kind"]
+          },
+          "then": {"properties": {"address": {"pattern": "^vault://"}}}
+        },
+        {
+          "if": {
+            "properties": {"kind": {"const": "grant-ref"}},
+            "required": ["kind"]
+          },
+          "then": {"properties": {"address": {"pattern": "^grant://"}}}
+        },
+        {
+          "if": {
+            "properties": {
+              "provenance": {
+                "properties": {"mode": {"const": "discovered"}},
+                "required": ["mode"]
+              }
+            },
+            "required": ["provenance"]
+          },
+          "then": {
+            "properties": {
+              "invocable": {"const": false},
+              "provenance": {"properties": {"expiresAt": {"type": "string"}}}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effects": {
+                "contains": {"enum": ["write", "provision", "actuate", "destroy"]}
+              }
+            },
+            "required": ["effects"]
+          },
+          "then": {
+            "properties": {
+              "control": {
+                "properties": {
+                  "grantMode": {"const": "exact-plan-single-use-grant"},
+                  "readbackOperationRefs": {"minItems": 1}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"invocable": {"const": true}}, "required": ["invocable"]},
+          "then": {"properties": {"effects": {"minItems": 1}}}
+        }
+      ]
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "class",
+        "effect",
+        "reasonCode",
+        "requiredOwnerRef",
+        "requiredCapability"
+      ],
+      "properties": {
+        "kind": {"$ref": "#/$defs/kind"},
+        "class": {"$ref": "#/$defs/identifier"},
+        "effect": {"$ref": "#/$defs/effect"},
+        "reasonCode": {"$ref": "#/$defs/identifier"},
+        "requiredOwnerRef": {"$ref": "#/$defs/repositoryRef"},
+        "requiredCapability": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "catalogBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "acts",
+        "authority",
+        "knowledgeGrantsAuthority",
+        "credentialValuesAllowed",
+        "discoveryGrantsInvocation",
+        "gapFallback",
+        "supervisorDecisionScope",
+        "supervisorMayAddResources",
+        "supervisorMayGrantAuthority"
+      ],
+      "properties": {
+        "acts": {"const": false},
+        "authority": {"const": "evidence-only"},
+        "knowledgeGrantsAuthority": {"const": false},
+        "credentialValuesAllowed": {"const": false},
+        "discoveryGrantsInvocation": {"const": false},
+        "gapFallback": {"const": "knowledge-gap"},
+        "supervisorDecisionScope": {"const": "declared-resources-only"},
+        "supervisorMayAddResources": {"const": false},
+        "supervisorMayGrantAuthority": {"const": false}
+      }
+    }
+  }
+}
