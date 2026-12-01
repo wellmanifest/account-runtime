@@ -1,0 +1,223 @@
+{
+  "$schema": "https://wellmanifest.dev/schemas/resource-access/v1",
+  "schema": "wellmanifest.resource-access-catalog/v1",
+  "catalogId": "neutral-lab-resource-access",
+  "sourceRevision": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "observedAt": "2026-12-01T09:00:00Z",
+  "resources": [
+    {
+      "id": "hosting-api",
+      "kind": "service",
+      "class": "https-api",
+      "address": "https://api.example.test/v2",
+      "ownerRef": "repository://example.test/connectors",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/access-gateway/services/v1",
+        "revision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "observedAt": "2026-12-01T08:00:00Z",
+        "expiresAt": null
+      },
+      "effects": ["observe", "read"],
+      "requires": ["hosting-api-key"],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": ["schema://wellmanifest.dev/service-access/v1"],
+      "invocable": true
+    },
+    {
+      "id": "hosting-api-key",
+      "kind": "credential-ref",
+      "class": "api-key",
+      "address": "vault://example.test/hosting/api-key",
+      "ownerRef": "repository://example.test/credential-vault",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/credential-vault/metadata/v1",
+        "revision": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "observedAt": "2026-12-01T08:00:00Z",
+        "expiresAt": null
+      },
+      "effects": [],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": [],
+      "invocable": false
+    },
+    {
+      "id": "backup-agent",
+      "kind": "software",
+      "class": "installed-cli",
+      "address": "pkg://example.test/backup-agent/2.4.1",
+      "ownerRef": "repository://example.test/host-inventory",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/host-inventory/software/v1",
+        "revision": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "observedAt": "2026-12-01T08:30:00Z",
+        "expiresAt": null
+      },
+      "effects": ["observe"],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": [],
+      "invocable": true
+    },
+    {
+      "id": "lab-relay",
+      "kind": "device",
+      "class": "gpio-relay",
+      "address": "urn:example:device:lab-relay-01",
+      "ownerRef": "repository://example.test/device-registry",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/device-registry/devices/v1",
+        "revision": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "observedAt": "2026-12-01T08:45:00Z",
+        "expiresAt": null
+      },
+      "effects": ["observe", "actuate"],
+      "requires": ["relay-actuation-grant"],
+      "control": {
+        "grantMode": "exact-plan-single-use-grant",
+        "readbackOperationRefs": ["operation://example.test/device/relay/state/v1"]
+      },
+      "detailRefs": ["schema://wellmanifest.dev/iot-device-config/v1"],
+      "invocable": true
+    },
+    {
+      "id": "relay-actuation-grant",
+      "kind": "grant-ref",
+      "class": "exact-plan",
+      "address": "grant://example.test/device/relay-actuation",
+      "ownerRef": "repository://example.test/authority",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/authority/grants/v1",
+        "revision": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "observedAt": "2026-12-01T08:45:00Z",
+        "expiresAt": null
+      },
+      "effects": [],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": ["schema://wellmanifest.dev/authority/grant/v1"],
+      "invocable": false
+    },
+    {
+      "id": "relay-state-query",
+      "kind": "operation",
+      "class": "uri-process",
+      "address": "proc://example.test/device/relay/state",
+      "ownerRef": "repository://example.test/device-registry",
+      "provenance": {
+        "mode": "generated",
+        "sourceRef": "registry://example.test/operation-index/procedures/v1",
+        "revision": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "observedAt": "2026-12-01T08:50:00Z",
+        "expiresAt": "2026-12-01T10:50:00Z"
+      },
+      "effects": ["observe"],
+      "requires": ["lab-relay"],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": ["schema://wellmanifest.dev/mcp/registry/v1"],
+      "invocable": true
+    },
+    {
+      "id": "ops-event-log",
+      "kind": "data-source",
+      "class": "log-stream",
+      "address": "urn:example:log:ops-events",
+      "ownerRef": "repository://example.test/event-log",
+      "provenance": {
+        "mode": "generated",
+        "sourceRef": "registry://example.test/event-log/registry-import/v1",
+        "revision": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "observedAt": "2026-12-01T08:55:00Z",
+        "expiresAt": "2026-12-01T09:55:00Z"
+      },
+      "effects": ["observe", "read"],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": ["schema://wellmanifest.dev/logs/urtlog-bridge-profile/v1"],
+      "invocable": true
+    },
+    {
+      "id": "weekly-plan",
+      "kind": "data-source",
+      "class": "plan",
+      "address": "urn:example:plan:weekly",
+      "ownerRef": "repository://example.test/event-log",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/event-log/plans/v1",
+        "revision": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "observedAt": "2026-12-01T08:55:00Z",
+        "expiresAt": null
+      },
+      "effects": ["read"],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": [],
+      "invocable": true
+    },
+    {
+      "id": "mesh-connector",
+      "kind": "connector",
+      "class": "mcp-stdio",
+      "address": "connector://example.test/mesh/v1",
+      "ownerRef": "repository://example.test/access-gateway",
+      "provenance": {
+        "mode": "declared",
+        "sourceRef": "registry://example.test/access-gateway/connectors/v1",
+        "revision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "observedAt": "2026-12-01T08:00:00Z",
+        "expiresAt": null
+      },
+      "effects": ["observe"],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": [],
+      "invocable": true
+    },
+    {
+      "id": "lan-printer",
+      "kind": "device",
+      "class": "ipp-printer",
+      "address": "ipp://192.0.2.10:631/printers/lab",
+      "ownerRef": "repository://example.test/device-registry",
+      "provenance": {
+        "mode": "discovered",
+        "sourceRef": "registry://example.test/lan-scan/mdns/v1",
+        "revision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "observedAt": "2026-12-01T08:58:00Z",
+        "expiresAt": "2026-12-01T09:58:00Z"
+      },
+      "effects": ["observe"],
+      "requires": [],
+      "control": {"grantMode": "none", "readbackOperationRefs": []},
+      "detailRefs": [],
+      "invocable": false
+    }
+  ],
+  "gaps": [
+    {
+      "kind": "device",
+      "class": "ipp-printer",
+      "effect": "write",
+      "reasonCode": "discovered-not-declared",
+      "requiredOwnerRef": "repository://example.test/device-registry",
+      "requiredCapability": "printer.job-submit"
+    }
+  ],
+  "boundary": {
+    "acts": false,
+    "authority": "evidence-only",
+    "knowledgeGrantsAuthority": false,
+    "credentialValuesAllowed": false,
+    "discoveryGrantsInvocation": false,
+    "gapFallback": "knowledge-gap",
+    "supervisorDecisionScope": "declared-resources-only",
+    "supervisorMayAddResources": false,
+    "supervisorMayGrantAuthority": false
+  }
+}

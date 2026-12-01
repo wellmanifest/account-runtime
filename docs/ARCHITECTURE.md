@@ -11,6 +11,13 @@ redefining them:
 - `wellmanifest/deployment` governs deployment of inventory, hub and runtime
   services, not the account graph itself.
 
+Two further document families live in this pack:
+[`service-access-catalog/v1`](SERVICE_ACCESS.md) for account-derived service
+observe/provision profiles, and
+[`resource-access-catalog/v1`](RESOURCE_ACCESS.md) for one typed registry of
+services, software, devices, data sources, operations, connectors and
+credential/grant references.
+
 ```mermaid
 flowchart LR
     Stores[Browser CLI and vault metadata] --> Observe[Secret-discarding observer]
