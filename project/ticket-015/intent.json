@@ -1,0 +1,34 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-015",
+  "summary": "Migrate serviceRef to canonical scoped service URIs",
+  "workstream": "integration",
+  "classification": {"kind": "SERVICE", "priority": "P2", "origin": "health"},
+  "allowedPaths": ["project/ticket-015/**", "standard/account-runtime.schema.json", "standard/account_fixtures.py", "standard/conformance.py"],
+  "forbiddenPaths": ["project/ticket-*/user-*.md"],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "9050f01",
+    "targetBranch": "main",
+    "outcome": "Align the account-runtime serviceRef grammar with wellmanifest/scope 0.2.0.",
+    "nonGoals": ["Change account graph semantics", "Add runtime dependencies"],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {"maxImplementationFiles": 3, "maxAffectedComponents": 1, "maxPublicInterfaceChanges": 1, "maxRuntimeDependencies": 0},
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse the canonical wellmanifest/scope service grammar.",
+      "components": [{"name": "account-runtime-contract", "paths": ["standard/account-runtime.schema.json", "standard/account_fixtures.py", "standard/conformance.py"]}],
+      "responsibilityChanges": false,
+      "interfaceChanges": ["serviceRef accepts 4-6 segments"],
+      "dataChanges": ["Example service refs include org/project"],
+      "ui": {"impact": "none", "states": [], "evidence": []},
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [{"criterion": "AC-01", "commands": ["python3 standard/conformance.py --all", "python3 -m pytest tests"], "evidence": "local"}]
+  }
+}

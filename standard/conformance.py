@@ -38,7 +38,7 @@ validate_observation_freshness = _pr.validate_observation_freshness
 ROOT = Path(__file__).resolve().parent
 SCHEMA_PATH = ROOT / "account-runtime.schema.json"
 GRAMMAR_PATH = ROOT / "account-runtime.v1.gbnf"
-SCHEMA_DIGEST = "8abc84eaf6e04fd2c2469bf0b5dbc5682cc450c58a3554c373b177627f0130e6"
+SCHEMA_DIGEST = "0d4d68e8c1a93867f3959eb2329c3d6fd4972db20aeab701231e3488dbae0741"
 GRAMMAR_DIGEST = "11cd4b8308115d5f6926700c093e6c1dab0d511070777e233adfac99e7d92b74"
 
 STORE_REF_RE = re.compile(r"\Astore://[a-z0-9.-]+/[A-Za-z0-9._:/-]+\Z")
