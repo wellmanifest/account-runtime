@@ -19,7 +19,7 @@
     "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "sha256Ref": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
     "identityRef": {"type": "string", "pattern": "^identity://[a-z0-9.-]+/[a-z][a-z0-9._:-]*$", "maxLength": 240},
-    "serviceRef": {"type": "string", "pattern": "^service://[a-z0-9.-]+/[a-z][a-z0-9._:-]*$", "maxLength": 240},
+    "serviceRef": {"type": "string", "pattern": "^service://[a-z0-9][a-z0-9.-]{0,62}/[a-z0-9][a-z0-9-]{0,62}/[a-z0-9][a-z0-9-]{0,62}(/[a-z0-9][a-z0-9-]{0,62}){1,3}$", "maxLength": 393},
     "providerRef": {"type": "string", "pattern": "^provider://[a-z0-9.-]+/[a-z][a-z0-9._:-]*$", "maxLength": 240},
     "toolRef": {"type": "string", "pattern": "^tool://[a-z0-9.-]+/[a-z][a-z0-9._:-]*$", "maxLength": 240},
     "runtimeRef": {"type": "string", "pattern": "^runtime://[a-z0-9.-]+/[a-z][a-z0-9._:-]*$", "maxLength": 240},

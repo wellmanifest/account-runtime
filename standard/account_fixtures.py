@@ -35,7 +35,7 @@ def graph_example() -> dict[str, Any]:
         ],
         "services": [
             {
-                "ref": "service://example.test/anthropic-web",
+                "ref": "service://example.test/example/accounts/anthropic-web",
                 "name": "Anthropic Web",
                 "origins": ["https://claude.example.test"],
                 "providerRef": "provider://example.test/anthropic",
@@ -45,7 +45,7 @@ def graph_example() -> dict[str, Any]:
         "links": [
             {
                 "identityRef": "identity://example.test/account-001",
-                "serviceRef": "service://example.test/anthropic-web",
+                "serviceRef": "service://example.test/example/accounts/anthropic-web",
                 "relation": "credential_observed",
                 "confidence": "observed",
                 "evidenceRefs": ["evidence://example.test/browser/login-001/r1"],
